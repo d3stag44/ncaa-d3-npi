@@ -1,0 +1,92 @@
+# NCAA D3 NPI Rankings - Crontab Configuration
+# This file contains the cron job configuration for automated daily updates
+
+# ============================================================================
+# DAILY UPDATE - 7:00 AM PST
+# ============================================================================
+# This job runs the daily update script to fetch data, calculate NPI metrics,
+# and publish the updated rankings to the website
+#
+# Time: 7:00 AM Pacific Time (automatically handles PST/PDT)
+# Frequency: Daily
+# ============================================================================
+0 7 * * * TZ='America/Los_Angeles' /var/www/ncaa-d3-npi/scripts/daily_update.sh
+
+# ============================================================================
+# ALTERNATIVE CONFIGURATIONS
+# ============================================================================
+
+# If your server is in UTC timezone, you can use these alternatives:
+# (Remember: PST = UTC-8, PDT = UTC-7)
+
+# For 7 AM PST (3 PM UTC) during winter:
+# 0 15 * * * /var/www/ncaa-d3-npi/scripts/daily_update.sh
+
+# For 7 AM PDT (2 PM UTC) during summer:
+# 0 14 * * * /var/www/ncaa-d3-npi/scripts/daily_update.sh
+
+# ============================================================================
+# BACKUP JOB (OPTIONAL)
+# ============================================================================
+# Daily backup at 1:00 AM
+# 0 1 * * * /var/www/ncaa-d3-npi/scripts/backup.sh
+
+# ============================================================================
+# LOG CLEANUP (OPTIONAL)
+# ============================================================================
+# Clean up old logs weekly (Sundays at 2 AM)
+# 0 2 * * 0 find /var/www/ncaa-d3-npi/logs -name "*.log" -mtime +30 -delete
+
+# ============================================================================
+# HEALTH CHECK (OPTIONAL)
+# ============================================================================
+# Ping health endpoint every hour to ensure server is responsive
+# 0 * * * * curl -f http://localhost:3000/api/health || echo "Health check failed" | mail -s "NPI Site Down" admin@yourdomain.com
+
+# ============================================================================
+# HOW TO INSTALL THIS CRONTAB
+# ============================================================================
+# 1. Edit your crontab:
+#    crontab -e
+#
+# 2. Copy the desired job(s) from above into your crontab
+#
+# 3. Save and exit
+#
+# 4. Verify the crontab is installed:
+#    crontab -l
+#
+# 5. Check cron logs to verify it's running:
+#    grep CRON /var/log/syslog
+# ============================================================================
+
+# ============================================================================
+# CRON TIME FORMAT REFERENCE
+# ============================================================================
+# * * * * * command
+# │ │ │ │ │
+# │ │ │ │ └─── Day of week (0-7, where 0 and 7 are Sunday)
+# │ │ │ └───── Month (1-12)
+# │ │ └─────── Day of month (1-31)
+# │ └───────── Hour (0-23)
+# └─────────── Minute (0-59)
+#
+# Examples:
+# 0 7 * * * - Daily at 7:00 AM
+# 0 */6 * * * - Every 6 hours
+# 0 9 * * 1-5 - Weekdays at 9:00 AM
+# 0 0 1 * * - First day of every month at midnight
+# ============================================================================
+
+# ============================================================================
+# ENVIRONMENT VARIABLES
+# ============================================================================
+# Set PATH for cron jobs (modify as needed)
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Email for cron output (optional)
+# MAILTO=admin@yourdomain.com
+
+# Shell to use
+SHELL=/bin/bash
+# ============================================================================
